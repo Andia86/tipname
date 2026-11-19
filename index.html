@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TipName — Pay a name, not an address</title>
+<meta name="description" content="TipName is the payment desk for Agent ID: pay BNB to a name (xxx.ai) instead of a long wallet address.">
+<style>
+  :root{
+    --bg:#0a0b09;
+    --panel:#131511;
+    --panel2:#1a1d17;
+    --line:#2a2e25;
+    --text:#f2f4ec;
+    --muted:#9aa48f;
+    --accent:#B4F224;
+    --accent-dark:#1c2605;
+    --danger:#ff6b5e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:16px 16px 48px}
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 0 18px;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;background:var(--accent);
+    color:var(--accent-dark);display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:20px;flex:0 0 auto;
+  }
+  .brand h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .brand p{margin:0;color:var(--muted);font-size:12.5px}
+  button{
+    font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);padding:10px 16px;font-weight:600;
+  }
+  button.primary{background:var(--accent);color:var(--accent-dark);border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.small{padding:7px 12px;font-size:13px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin:0 0 16px;
+  }
+  .card h2{margin:0 0 4px;font-size:16px}
+  .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .banner{
+    border-radius:var(--radius);padding:12px 16px;margin:0 0 16px;font-size:13.5px;
+    border:1px solid #6b5d1e;background:#221f0e;color:#f5d76e;
+  }
+  .gate{
+    border-radius:var(--radius);padding:12px 16px;margin:0 0 16px;font-size:13.5px;
+    border:1px solid #6e352e;background:#241210;color:#ffb4a8;display:none;
+  }
+  .idcard{display:flex;gap:14px;align-items:center}
+  .avatar{
+    width:60px;height:60px;border-radius:50%;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:800;color:#10130a;
+  }
+  .idcard .name{font-size:21px;font-weight:700;word-break:break-all}
+  .idcard .addr{color:var(--muted);font-size:12.5px;word-break:break-all}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:16px}
+  .stat span{font-size:11px;color:var(--muted)}
+  @media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input[type=text],input[type=number],textarea{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    color:var(--text);padding:11px 12px;font:inherit;font-size:15px;
+  }
+  textarea{resize:vertical;min-height:70px}
+  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  .tabs{display:flex;gap:8px;margin-bottom:6px}
+  .tabs button{flex:1}
+  .tabs button.active{background:var(--accent);color:var(--accent-dark);border-color:var(--accent)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .status{font-size:13px;margin-top:10px;min-height:18px;color:var(--muted);word-break:break-word}
+  .status.ok{color:var(--accent)}
+  .status.err{color:var(--danger)}
+  .status a{color:var(--accent)}
+  .charcount{text-align:right;font-size:12px;color:var(--muted);margin-top:4px}
+  .wall-item{border-top:1px solid var(--line);padding:12px 0}
+  .wall-item:first-of-type{border-top:none}
+  .wall-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .wall-head .who{font-weight:700;color:var(--accent)}
+  .wall-head .when{color:var(--muted);flex:0 0 auto}
+  .wall-text{margin:4px 0 0;white-space:pre-wrap;word-wrap:break-word}
+  .big-streak{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}
+  .big-streak b{font-size:36px;color:var(--accent)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.7}
+  footer .fine{max-width:520px;margin:0 auto}
+  .hidden{display:none !important}
+  .shareline{margin-top:12px;font-size:13px;color:var(--muted);word-break:break-all}
+  .shareline a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <h1>TipName</h1>
+        <p>Pay a name, not an address.</p>
+      </div>
+    </div>
+    <button id="connectBtn" class="primary">Connect wallet</button>
+  </header>
+
+  <div id="deployBanner" class="banner hidden">
+    The TipName contract is not live yet (deployment pending). You can look around,
+    but payments, check-ins and posting are disabled until the contract address is set.
+  </div>
+
+  <div id="gateNotice" class="gate">
+    This wallet does not hold an Agent ID. TipName is the payment desk for Agent ID
+    holders — an Agent ID (your xxx.ai name) is required to send payments, check in
+    and post on the wall.
+  </div>
+
+  <!-- Personal payment page (shown when URL is site/#/<handle>) -->
+  <section id="profileCard" class="card hidden">
+    <div class="idcard">
+      <div class="avatar" id="profileAvatar">?</div>
+      <div>
+        <div class="name" id="profileName">….ai</div>
+        <div class="addr">Agent ID payment page</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="pStatReceived">–</b><span>BNB received</span></div>
+      <div class="stat"><b id="pStatSent">–</b><span>BNB sent</span></div>
+      <div class="stat"><b id="pStatStreak">–</b><span>Day streak</span></div>
+      <div class="stat"><b id="pStatCheckins">–</b><span>Check-ins</span></div>
+    </div>
+    <label for="pAmount">Amount (BNB)</label>
+    <input type="number" id="pAmount" min="0" step="0.0001" placeholder="0.01">
+    <label for="pMemo">Memo (optional, stored on-chain)</label>
+    <input type="text" id="pMemo" placeholder="Thanks!">
+    <div style="margin-top:14px">
+      <button id="pTipBtn" class="primary" style="width:100%">Pay this name</button>
+    </div>
+    <div class="status" id="pStatus"></div>
+  </section>
+
+  <!-- My name card -->
+  <section id="myCard" class="card hidden">
+    <div class="idcard">
+      <div class="avatar" id="myAvatar">?</div>
+      <div>
+        <div class="name" id="myName">—</div>
+        <div class="addr" id="myAddr"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="mStatStreak">–</b><span>Day streak</span></div>
+      <div class="stat"><b id="mStatCheckins">–</b><span>Check-ins</span></div>
+      <div class="stat"><b id="mStatReceived">–</b><span>BNB received</span></div>
+      <div class="stat"><b id="mStatSent">–</b><span>BNB sent</span></div>
+    </div>
+    <div class="shareline" id="shareLine"></div>
+  </section>
+
+  <!-- Tip panel -->
+  <section class="card">
+    <h2>Send a payment</h2>
+    <p class="sub">Pay BNB straight to an Agent ID name. The payment is forwarded to the recipient in the same transaction — TipName never holds your funds.</p>
+    <div class="tabs">
+      <button id="tabName" class="active" type="button">By name</button>
+      <button id="tabAddr" type="button">By address</button>
+    </div>
+    <div id="tipByNameFields">
+      <label for="tipHandle">Recipient name</label>
+      <input type="text" id="tipHandle" placeholder="e.g. jyq or jyq.ai" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="tipByAddrFields" class="hidden">
+      <label for="tipAddress">Recipient address (must hold an Agent ID)</label>
+      <input type="text" id="tipAddress" placeholder="0x…" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <div>
+        <label for="tipAmount">Amount (BNB)</label>
+        <input type="number" id="tipAmount" min="0" step="0.0001" placeholder="0.01">
+      </div>
+    </div>
+    <label for="tipMemo">Memo (optional, stored on-chain)</label>
+    <input type="text" id="tipMemo" placeholder="For coffee ☕">
+    <div style="margin-top:14px">
+      <button id="tipBtn" class="primary" style="width:100%">Send payment</button>
+    </div>
+    <div class="status" id="tipStatus"></div>
+  </section>
+
+  <!-- Check-in panel -->
+  <section class="card">
+    <h2>Daily check-in</h2>
+    <p class="sub">Check in once a day (UTC) to build your streak.</p>
+    <div class="big-streak"><b id="ciStreak">–</b><span>day streak</span></div>
+    <div class="sub" id="ciDetail" style="margin-bottom:10px">Connect your wallet to see your check-in status.</div>
+    <button id="checkInBtn" class="primary" style="width:100%">Check in today</button>
+    <div class="status" id="ciStatus"></div>
+  </section>
+
+  <!-- Message wall -->
+  <section class="card">
+    <h2>Message wall</h2>
+    <p class="sub">Notes from Agent ID holders. Up to 280 characters, max 3 posts per day.</p>
+    <textarea id="wallText" maxlength="2000" placeholder="Say something nice…"></textarea>
+    <div class="charcount"><span id="wallCount">0</span> / 280</div>
+    <div style="margin-top:8px">
+      <button id="postBtn" class="primary" style="width:100%">Post to the wall</button>
+    </div>
+    <div class="status" id="wallStatus"></div>
+    <div style="margin-top:10px">
+      <button id="wallRefresh" class="small" type="button">Refresh wall</button>
+    </div>
+    <div id="wallList" style="margin-top:8px">
+      <p class="sub">Loading the latest posts…</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="fine">
+      TipName runs on BNB Smart Chain. The TipName contract has <b>no admin</b>,
+      <b>no fees</b> and <b>no pause switch</b> — it cannot hold funds, and every
+      payment is forwarded directly to the recipient in the same transaction.
+      Every action is confirmed by you in your own wallet.
+    </p>
+    <p>TipName — pay a name, not an address.</p>
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   TipName frontend — single-page static app
+   Network: BNB Smart Chain (chainId 56)
+   ============================================================ */
+
+// Agent ID registry (SPACE ID Agent ID, BSC mainnet) — name <-> holder records.
+const AGENT_ID_ADDRESS = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
+
+// TODO: set the deployed TipName contract address here after deployment.
+//       While this is the zero address, all contract interactions stay disabled.
+const TIPNAME_ADDRESS = "0x31bB190746c8d492c994323B0d6E7bee25932685";
+
+const BSC_CHAIN_ID = 56;
+const BSC_RPC_READ = "https://bsc-dataseed.binance.org"; // read-only, for the wall
+const ZERO = "0x0000000000000000000000000000000000000000";
+const HANDLE_RE = /^[a-z0-9]{3,20}$/;
+const MAX_MESSAGE_CHARS = 280;
+
+const AGENT_ID_ABI = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function ownerOfHandle(string handle) view returns (address)",
+  "function handleOf(address owner) view returns (string)"
+];
+
+const TIPNAME_ABI = [
+  "function tipByName(string handle, string memo) payable",
+  "function tipByAddress(address to, string memo) payable",
+  "function checkIn()",
+  "function postMessage(string text)",
+  "function getStats(address user) view returns (uint256 streak, uint256 totalCheckIns, uint256 totalReceived, uint256 totalSent, uint256 lastCheckInDay)",
+  "event Tipped(address indexed from, address indexed to, string handle, uint256 amount, string memo)",
+  "event CheckedIn(address indexed user, uint256 streak, uint256 totalCheckIns, uint256 day)",
+  "event Posted(address indexed user, string text, uint256 day)"
+];
+
+// Friendly names for the contract's custom errors.
+const ERROR_TEXT = {
+  NotHolder: "Your wallet does not hold an Agent ID, so it cannot do this.",
+  UnknownHandle: "That name is not a registered Agent ID name.",
+  RecipientNotHolder: "That address does not hold an Agent ID.",
+  ZeroAmount: "Enter an amount above 0.",
+  ZeroAddress: "That address is not valid.",
+  AlreadyCheckedInToday: "You have already checked in today (UTC).",
+  MessageTooLong: "That message is longer than 280 characters.",
+  MessageTooLongBytes: "That message is too large.",
+  SelfTip: "You cannot tip yourself.",
+  PayloadTooLong: "That note or name is too long.",
+  DailyMessageLimitReached: "You have reached today's limit of 3 wall posts.",
+  TransferFailed: "The payment could not be delivered and was rolled back."
+};
+
+// ------------------------------------------------------------ state
+let provider = null;      // ethers BrowserProvider (wallet)
+let signer = null;
+let account = null;
+let myHandle = "";
+let isHolder = false;
+let tipMode = "name";     // "name" | "address"
+let profileHandle = "";   // from #/<handle>
+
+const contractLive = TIPNAME_ADDRESS.toLowerCase() !== ZERO;
+
+// Read-only contracts (work without a wallet, for the wall + profile stats)
+const readProvider = new ethers.JsonRpcProvider(BSC_RPC_READ);
+const registryRead = new ethers.Contract(AGENT_ID_ADDRESS, AGENT_ID_ABI, readProvider);
+const tipRead = contractLive ? new ethers.Contract(TIPNAME_ADDRESS, TIPNAME_ABI, readProvider) : null;
+
+// ------------------------------------------------------------ helpers
+const $ = (id) => document.getElementById(id);
+
+function utcToday() { return Math.floor(Date.now() / 86400000); }
+// The contract only resets the streak on the next check-in, so a stored
+// streak is stale after a missed day: show 0 once a full day was skipped.
+function liveStreak(s) {
+  if (s.totalCheckIns === 0n) return 0n;
+  return (BigInt(utcToday()) - s.lastCheckInDay > 1n) ? 0n : s.streak;
+}
+function dayToDate(day) { return new Date(Number(day) * 86400000).toISOString().slice(0, 10); }
+function fmtBnb(wei) {
+  const n = Number(ethers.formatEther(wei));
+  return (Math.round(n * 10000) / 10000).toString();
+}
+function shortAddr(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : ""; }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function avatarFor(el, handle) {
+  const h = (handle || "?").toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < h.length; i++) hash = (hash * 31 + h.charCodeAt(i)) % 360;
+  el.style.background = "hsl(" + hash + ", 75%, 62%)";
+  el.textContent = h.charAt(0).toUpperCase() || "?";
+}
+function setStatus(el, msg, kind) {
+  el.className = "status" + (kind ? " " + kind : "");
+  el.innerHTML = msg;
+}
+function txLink(hash) {
+  return '<a href="https://bscscan.com/tx/' + hash + '" target="_blank" rel="noopener">View on BscScan</a>';
+}
+function friendlyError(e) {
+  const raw = (e && (e.message || "")) + " " + (e && e.data ? String(e.data) : "") +
+              " " + (e && e.info && e.info.error ? (e.info.error.message || "") : "");
+  for (const name of Object.keys(ERROR_TEXT)) {
+    if (raw.includes(name)) return ERROR_TEXT[name];
+  }
+  if (e && (e.code === "ACTION_REJECTED" || /user rejected|denied/i.test(raw))) {
+    return "You cancelled the transaction in your wallet.";
+  }
+  if (/insufficient funds/i.test(raw)) return "Insufficient BNB balance for this payment plus gas.";
+  return "Transaction failed. " + (e && e.shortMessage ? escapeHtml(e.shortMessage) : "Please try again.");
+}
+function normalizeHandle(raw) {
+  let h = (raw || "").trim().toLowerCase();
+  if (h.endsWith(".ai")) h = h.slice(0, -3);
+  return h;
+}
+function parseAmount(str) {
+  try {
+    const v = ethers.parseEther((str || "").trim());
+    return v > 0n ? v : null;
+  } catch (_) { return null; }
+}
+
+// ------------------------------------------------------------ wallet
+async function ensureBscNetwork() {
+  const net = await provider.getNetwork();
+  if (Number(net.chainId) === BSC_CHAIN_ID) return;
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0x38" }]
+    });
+  } catch (e) {
+    if (e && e.code === 4902) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: "0x38", chainName: "BNB Smart Chain",
+          nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+          rpcUrls: ["https://bsc-dataseed.binance.org"],
+          blockExplorerUrls: ["https://bscscan.com"]
+        }]
+      });
+    } else { throw e; }
+  }
+}
+
+async function connectWallet() {
+  const btn = $("connectBtn");
+  if (!window.ethereum) {
+    btn.textContent = "No wallet found";
+    alert("No injected wallet was found. Open this page in a wallet browser (e.g. Binance Wallet / MetaMask) to connect.");
+    return;
+  }
+  try {
+    provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    await ensureBscNetwork();
+    signer = await provider.getSigner();
+    account = await signer.getAddress();
+    btn.textContent = shortAddr(account);
+    await refreshMyCard();
+  } catch (e) {
+    setStatus($("tipStatus"), escapeHtml(friendlyError(e)), "err");
+  }
+}
+
+function walletContracts() {
+  const registry = new ethers.Contract(AGENT_ID_ADDRESS, AGENT_ID_ABI, signer);
+  const tip = contractLive ? new ethers.Contract(TIPNAME_ADDRESS, TIPNAME_ABI, signer) : null;
+  return { registry, tip };
+}
+
+function applyGating() {
+  const canAct = !!account && isHolder && contractLive;
+  $("tipBtn").disabled = !canAct;
+  $("checkInBtn").disabled = !canAct;
+  $("postBtn").disabled = !canAct;
+  $("pTipBtn").disabled = !canAct || !profileHandle;
+  $("gateNotice").style.display = (account && !isHolder) ? "block" : "none";
+}
+
+async function refreshMyCard() {
+  if (!account) return;
+  const { registry } = walletContracts();
+  try {
+    const bal = await registry.balanceOf(account);
+    isHolder = bal > 0n;
+    myHandle = isHolder ? await registry.handleOf(account) : "";
+  } catch (_) { isHolder = false; myHandle = ""; }
+
+  $("myCard").classList.remove("hidden");
+  $("myAddr").textContent = account;
+  if (isHolder && myHandle) {
+    $("myName").textContent = myHandle + ".ai";
+    avatarFor($("myAvatar"), myHandle);
+    $("shareLine").innerHTML = "Your payment page: " +
+      '<a href="#/' + escapeHtml(myHandle) + '">' + escapeHtml(location.origin + location.pathname) +
+      "#/" + escapeHtml(myHandle) + "</a> — share it so people can pay your name.";
+  } else if (isHolder) {
+    $("myName").textContent = "Agent ID holder";
+    avatarFor($("myAvatar"), "");
+    $("shareLine").textContent = "";
+  } else {
+    $("myName").textContent = "No Agent ID";
+    avatarFor($("myAvatar"), "");
+    $("shareLine").textContent = "";
+  }
+
+  if (contractLive) {
+    try {
+      const tip = new ethers.Contract(TIPNAME_ADDRESS, TIPNAME_ABI, provider);
+      const s = await tip.getStats(account);
+      $("mStatStreak").textContent = liveStreak(s).toString();
+      $("mStatCheckins").textContent = s.totalCheckIns.toString();
+      $("mStatReceived").textContent = fmtBnb(s.totalReceived);
+      $("mStatSent").textContent = fmtBnb(s.totalSent);
+      renderCheckIn(s);
+    } catch (_) { /* stats are best-effort */ }
+  }
+  applyGating();
+}
+
+function renderCheckIn(s) {
+  const today = BigInt(utcToday());
+  $("ciStreak").textContent = liveStreak(s).toString();
+  const doneToday = s.totalCheckIns > 0n && s.lastCheckInDay === today;
+  if (doneToday) {
+    $("ciDetail").textContent = "Checked in today (" + dayToDate(today) + " UTC). Total check-ins: " +
+      s.totalCheckIns.toString() + ". Come back tomorrow to keep the streak going.";
+    $("checkInBtn").disabled = true;
+    $("checkInBtn").textContent = "Checked in today ✓";
+  } else {
+    $("ciDetail").textContent = s.totalCheckIns > 0n
+      ? "Last check-in: " + dayToDate(s.lastCheckInDay) + " (UTC). Total check-ins: " + s.totalCheckIns.toString() + "."
+      : "You have not checked in yet. Start your streak today.";
+    $("checkInBtn").textContent = "Check in today";
+  }
+}
+
+// ------------------------------------------------------------ actions
+async function sendTipByName(handle, amountWei, memo, statusEl, btn) {
+  const { tip } = walletContracts();
+  btn.disabled = true;
+  setStatus(statusEl, "Confirm the payment in your wallet…");
+  try {
+    const tx = await tip.tipByName(handle, memo, { value: amountWei });
+    setStatus(statusEl, "Payment sent — waiting for confirmation… " + txLink(tx.hash));
+    await tx.wait();
+    setStatus(statusEl, "Paid " + fmtBnb(amountWei) + " BNB to " + escapeHtml(handle) + ".ai ✓ " + txLink(tx.hash), "ok");
+    await refreshMyCard();
+  } catch (e) {
+    setStatus(statusEl, escapeHtml(friendlyError(e)), "err");
+  } finally {
+    btn.disabled = false;
+    applyGating();
+  }
+}
+
+async function onTipMain() {
+  const statusEl = $("tipStatus");
+  if (!account) { setStatus(statusEl, "Connect your wallet first.", "err"); return; }
+  if (!contractLive) { setStatus(statusEl, "The TipName contract is not live yet.", "err"); return; }
+  const amount = parseAmount($("tipAmount").value);
+  if (!amount) { setStatus(statusEl, "Enter an amount above 0 BNB.", "err"); return; }
+  const memo = $("tipMemo").value || "";
+
+  if (tipMode === "name") {
+    const handle = normalizeHandle($("tipHandle").value);
+    if (!HANDLE_RE.test(handle)) {
+      setStatus(statusEl, "Enter a valid name: 3–20 characters, lowercase letters and numbers (you can type it with or without .ai).", "err");
+      return;
+    }
+    // Pre-flight: make sure the name is registered before asking for a signature.
+    try {
+      const owner = await registryRead.ownerOfHandle(handle);
+      if (owner === ZERO) { setStatus(statusEl, ERROR_TEXT.UnknownHandle, "err"); return; }
+    } catch (_) { /* if the read fails, the contract check still protects the payment */ }
+    await sendTipByName(handle, amount, memo, statusEl, $("tipBtn"));
+  } else {
+    const to = ($("tipAddress").value || "").trim();
+    if (!ethers.isAddress(to) || to.toLowerCase() === ZERO) {
+      setStatus(statusEl, "Enter a valid recipient address.", "err"); return;
+    }
+    const { tip } = walletContracts();
+    const btn = $("tipBtn");
+    btn.disabled = true;
+    setStatus(statusEl, "Confirm the payment in your wallet…");
+    try {
+      const tx = await tip.tipByAddress(to, memo, { value: amount });
+      setStatus(statusEl, "Payment sent — waiting for confirmation… " + txLink(tx.hash));
+      await tx.wait();
+      setStatus(statusEl, "Paid " + fmtBnb(amount) + " BNB ✓ " + txLink(tx.hash), "ok");
+      await refreshMyCard();
+    } catch (e) {
+      setStatus(statusEl, escapeHtml(friendlyError(e)), "err");
+    } finally {
+      btn.disabled = false;
+      applyGating();
+    }
+  }
+}
+
+async function onTipProfile() {
+  const statusEl = $("pStatus");
+  if (!account) { setStatus(statusEl, "Connect your wallet first.", "err"); return; }
+  if (!contractLive) { setStatus(statusEl, "The TipName contract is not live yet.", "err"); return; }
+  const amount = parseAmount($("pAmount").value);
+  if (!amount) { setStatus(statusEl, "Enter an amount above 0 BNB.", "err"); return; }
+  await sendTipByName(profileHandle, amount, $("pMemo").value || "", statusEl, $("pTipBtn"));
+}
+
+async function onCheckIn() {
+  const statusEl = $("ciStatus");
+  if (!account || !contractLive) { setStatus(statusEl, "Connect your wallet first.", "err"); return; }
+  const { tip } = walletContracts();
+  const btn = $("checkInBtn");
+  btn.disabled = true;
+  setStatus(statusEl, "Confirm the check-in in your wallet…");
+  try {
+    const tx = await tip.checkIn();
+    setStatus(statusEl, "Check-in sent — waiting for confirmation… " + txLink(tx.hash));
+    await tx.wait();
+    setStatus(statusEl, "Checked in ✓ " + txLink(tx.hash), "ok");
+    await refreshMyCard();
+  } catch (e) {
+    setStatus(statusEl, escapeHtml(friendlyError(e)), "err");
+  } finally {
+    applyGating();
+  }
+}
+
+async function onPost() {
+  const statusEl = $("wallStatus");
+  if (!account || !contractLive) { setStatus(statusEl, "Connect your wallet first.", "err"); return; }
+  const text = $("wallText").value.trim();
+  const chars = [...text].length; // count UTF-8 code points, like the contract
+  if (!text) { setStatus(statusEl, "Write something first.", "err"); return; }
+  if (chars > MAX_MESSAGE_CHARS) { setStatus(statusEl, ERROR_TEXT.MessageTooLong, "err"); return; }
+  const { tip } = walletContracts();
+  const btn = $("postBtn");
+  btn.disabled = true;
+  setStatus(statusEl, "Confirm the post in your wallet…");
+  try {
+    const tx = await tip.postMessage(text);
+    setStatus(statusEl, "Post sent — waiting for confirmation… " + txLink(tx.hash));
+    await tx.wait();
+    setStatus(statusEl, "Posted ✓ " + txLink(tx.hash), "ok");
+    $("wallText").value = "";
+    $("wallCount").textContent = "0";
+    await loadWall();
+  } catch (e) {
+    setStatus(statusEl, escapeHtml(friendlyError(e)), "err");
+  } finally {
+    btn.disabled = false;
+    applyGating();
+  }
+}
+
+// ------------------------------------------------------------ message wall
+const handleCache = new Map();
+async function handleOfCached(addr) {
+  const key = addr.toLowerCase();
+  if (handleCache.has(key)) return handleCache.get(key);
+  let h = "";
+  try { h = await registryRead.handleOf(addr); } catch (_) { h = ""; }
+  handleCache.set(key, h);
+  return h;
+}
+
+async function loadWall() {
+  const list = $("wallList");
+  if (!contractLive) {
+    list.innerHTML = '<p class="sub">The wall opens once the TipName contract is live.</p>';
+    return;
+  }
+  list.innerHTML = '<p class="sub">Loading the latest posts…</p>';
+  try {
+    const latest = await readProvider.getBlockNumber();
+    const CHUNK = 4000, MAX_SCAN = 60000, WANT = 30;
+    let events = [];
+    let to = latest;
+    while (to > 0 && events.length < WANT && latest - to < MAX_SCAN) {
+      const from = Math.max(0, to - CHUNK + 1);
+      const part = await tipRead.queryFilter(tipRead.filters.Posted(), from, to);
+      events = part.concat(events);
+      to = from - 1;
+    }
+    events.sort((a, b) => (b.blockNumber - a.blockNumber) || (b.transactionIndex - a.transactionIndex));
+    events = events.slice(0, WANT);
+    if (!events.length) {
+      list.innerHTML = '<p class="sub">No posts yet — be the first on the wall.</p>';
+      return;
+    }
+    const rows = [];
+    for (const ev of events) {
+      const user = ev.args.user;
+      const h = await handleOfCached(user);
+      const who = h ? escapeHtml(h) + ".ai" : shortAddr(user);
+      rows.push(
+        '<div class="wall-item"><div class="wall-head"><span class="who">' + who +
+        '</span><span class="when">' + dayToDate(ev.args.day) + ' UTC</span></div>' +
+        '<p class="wall-text">' + escapeHtml(ev.args.text) + "</p></div>"
+      );
+    }
+    list.innerHTML = rows.join("");
+  } catch (_) {
+    list.innerHTML = '<p class="sub">Could not load the wall right now. Try Refresh in a moment.</p>';
+  }
+}
+
+// ------------------------------------------------------------ personal page (#/<handle>)
+async function loadProfile() {
+  const m = location.hash.match(/^#\/([A-Za-z0-9.]+)$/);
+  const card = $("profileCard");
+  if (!m) { profileHandle = ""; card.classList.add("hidden"); applyGating(); return; }
+  const handle = normalizeHandle(m[1]);
+  if (!HANDLE_RE.test(handle)) { profileHandle = ""; card.classList.add("hidden"); applyGating(); return; }
+  profileHandle = handle;
+  card.classList.remove("hidden");
+  $("profileName").textContent = handle + ".ai";
+  avatarFor($("profileAvatar"), handle);
+  setStatus($("pStatus"), "");
+  try {
+    const owner = await registryRead.ownerOfHandle(handle);
+    if (owner === ZERO) {
+      setStatus($("pStatus"), "This name is not a registered Agent ID name yet.", "err");
+      $("pTipBtn").disabled = true;
+      return;
+    }
+    if (tipRead) {
+      const s = await tipRead.getStats(owner);
+      $("pStatReceived").textContent = fmtBnb(s.totalReceived);
+      $("pStatSent").textContent = fmtBnb(s.totalSent);
+      $("pStatStreak").textContent = liveStreak(s).toString();
+      $("pStatCheckins").textContent = s.totalCheckIns.toString();
+    }
+  } catch (_) {
+    setStatus($("pStatus"), "Could not load this payment page right now.", "err");
+  }
+  applyGating();
+}
+
+// ------------------------------------------------------------ wiring
+function setTipMode(mode) {
+  tipMode = mode;
+  $("tabName").classList.toggle("active", mode === "name");
+  $("tabAddr").classList.toggle("active", mode === "address");
+  $("tipByNameFields").classList.toggle("hidden", mode !== "name");
+  $("tipByAddrFields").classList.toggle("hidden", mode !== "address");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!contractLive) $("deployBanner").classList.remove("hidden");
+  $("connectBtn").addEventListener("click", connectWallet);
+  $("tabName").addEventListener("click", () => setTipMode("name"));
+  $("tabAddr").addEventListener("click", () => setTipMode("address"));
+  $("tipBtn").addEventListener("click", onTipMain);
+  $("pTipBtn").addEventListener("click", onTipProfile);
+  $("checkInBtn").addEventListener("click", onCheckIn);
+  $("postBtn").addEventListener("click", onPost);
+  $("wallRefresh").addEventListener("click", loadWall);
+  $("wallText").addEventListener("input", (e) => {
+    $("wallCount").textContent = String([...e.target.value].length);
+  });
+  window.addEventListener("hashchange", loadProfile);
+  if (window.ethereum && window.ethereum.on) {
+    window.ethereum.on("accountsChanged", () => location.reload());
+    window.ethereum.on("chainChanged", () => location.reload());
+  }
+  applyGating();
+  loadProfile();
+  loadWall();
+});
+</script>
+</body>
+</html>
